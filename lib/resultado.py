@@ -12,17 +12,17 @@ class Resultado:
     minimos: int = 1
     maximo: int = 1
     pasados: list[str] = field(default_factory=list)
-    fallos: list[str] = field(default_factory=list)
-    pendientes: list[str] = field(default_factory=list)
+    fallos: list[tuple[str, str]] = field(default_factory=list)
+    pendientes: list[tuple[str, str]] = field(default_factory=list)
 
     def ok(self, texto: str) -> None:
         self.pasados.append(texto)
 
-    def fallo(self, texto: str) -> None:
-        self.fallos.append(texto)
+    def fallo(self, texto: str, fichero: str | None = None) -> None:
+        self.fallos.append((texto, fichero or self.fichero))
 
-    def pendiente(self, texto: str) -> None:
-        self.pendientes.append(texto)
+    def pendiente(self, texto: str, fichero: str | None = None) -> None:
+        self.pendientes.append((texto, fichero or self.fichero))
 
     @property
     def puntuacion(self) -> int:
@@ -36,14 +36,17 @@ class Resultado:
         lineas = [f"=== {self.codigo}  ·  {self.fichero} ==="]
         for t in self.pasados:
             lineas.append(f"  PASA    {t}")
-        for t in self.fallos:
+        for t, fichero in self.fallos:
             lineas.append(f"  FALLA   {t}")
-            lineas.append(f"          Mira: {self.fichero}")
-        for t in self.pendientes:
+            lineas.append(f"          Mira: {fichero}")
+        for t, fichero in self.pendientes:
             lineas.append(f"  REVISAR {t}")
-            lineas.append(f"          Mira: {self.fichero}")
+            lineas.append(f"          Mira: {fichero}")
         if self.aprobado:
-            lineas.append("  Resultado: listo para pasar al siguiente.")
+            if self.pendientes:
+                lineas.append("  Resultado: la parte automática está lista. El profesor revisa lo marcado REVISAR.")
+            else:
+                lineas.append("  Resultado: listo para pasar al siguiente.")
         else:
             lineas.append("  Resultado: aún no. Corrige y vuelve a comprobar.")
         return "\n".join(lineas)

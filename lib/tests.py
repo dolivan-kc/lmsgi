@@ -22,26 +22,47 @@ def _preguntar(item: dict) -> str:
         return input("Respuesta: ").strip()
     for letra, texto in item["opciones"].items():
         print(f"  {letra}) {texto}")
-    return input("Letra: ").strip().lower()
+    while True:
+        bruto = input("Letra (a, b, c o d; 0 sale): ").strip()
+        if bruto in {"0", "q", "salir"}:
+            return "__salir__"
+        if bruto in {"1", "2", "3", "4"}:
+            print("Escribe la letra, no el número.")
+            continue
+        return bruto.lower()
 
 
 def _texto_respuesta(item: dict, bruto: str) -> str:
     if item.get("linea"):
         return bruto
     opciones = item.get("opciones") or {}
+    clave = bruto.strip().lower().strip("().")
+    if clave in opciones:
+        return opciones[clave]
     if bruto in opciones:
         return opciones[bruto]
     return bruto
 
 
 def correr(unidad: str, interactivo: bool = True, respuestas: dict | None = None) -> tuple[int, int]:
-    banco = cargar_practica()[unidad]
+    banco_todo = cargar_practica()
+    if unidad not in banco_todo:
+        print(f"No hay test para {unidad}. Usa ud01, ud02 o ud03.")
+        return 0, 0
+    banco = banco_todo[unidad]
     aciertos = 0
     print(f"Test de práctica {unidad.upper()}. No se muestra la clave.")
     detalle = []
     for item in banco:
         if interactivo:
-            bruto = _preguntar(item)
+            try:
+                bruto = _preguntar(item)
+            except (EOFError, KeyboardInterrupt):
+                print("\nTest interrumpido. No se guarda nota.")
+                return 0, 0
+            if bruto == "__salir__":
+                print("Sales del test. Las respuestas de este intento no cuentan.")
+                return 0, 0
         else:
             bruto = (respuestas or {}).get(item["id"], "")
         texto = _texto_respuesta(item, bruto)

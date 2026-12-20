@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Noticias</title>
+    <link>http://localhost</link>
+    <description>Canal de ejemplo para anunciar desde a3.html</description>
+    <item>
+      <title>Aviso</title>
+      <link>http://localhost/aviso</link>
+      <description>Entrada de ejemplo</description>
+      <guid>aviso-1</guid>
+    </item>
+  </channel>
+</rss>

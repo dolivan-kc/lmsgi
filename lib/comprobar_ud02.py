@@ -7,11 +7,12 @@ import re
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from lib.cssutil import errores_css, leer_css, px, reglas, tiene_propiedad
+from lib.cssutil import declaraciones, errores_css, leer_css, px, reglas, tiene_propiedad
 from lib.htmltree import Nodo, dentro_de, ids_de, leer_html
 from lib.resultado import Resultado
 from lib.rutas import EJERCICIOS
 from lib.tabla import celdas_de, expandir, filas_de
+from lib.texto import cifra_unica, es_relleno, lleno, sin_comentarios_css, sin_comentarios_html
 
 
 def _rel(p: Path) -> str:
@@ -27,11 +28,15 @@ def _html(codigo: str, rel: str) -> tuple[Resultado, Path, Nodo | None, str]:
     raiz, texto, errs = leer_html(ruta)
     for e in errs:
         r.fallo(e)
-    if "___" in texto:
+    if "___" in sin_comentarios_html(texto):
         r.fallo("queda algún hueco ___")
     elif texto:
         r.ok("no queda ningún hueco ___")
     return r, ruta, raiz, texto
+
+
+def _textos_fallo(r: Resultado) -> list[str]:
+    return [t for t, _ in r.fallos]
 
 
 def _esqueleto_basico(r: Resultado, raiz: Nodo, texto: str) -> None:
@@ -47,8 +52,13 @@ def _esqueleto_basico(r: Resultado, raiz: Nodo, texto: str) -> None:
         r.fallo('falta <meta charset="utf-8">')
     heads = raiz.buscar("head")
     titles = raiz.buscar("title")
-    if titles and heads and dentro_de(titles[0], "head") and not dentro_de(titles[0], "body"):
-        r.ok("title está en head")
+    if not titles:
+        r.fallo("falta title")
+    elif heads and dentro_de(titles[0], "head") and not dentro_de(titles[0], "body"):
+        if lleno(titles[0].texto_junto() or titles[0].texto):
+            r.ok("title está en head")
+        else:
+            r.fallo("title no puede quedar vacío")
     else:
         r.fallo("title debe estar dentro de head, no en body")
 
@@ -57,16 +67,21 @@ def a01() -> Resultado:
     r, ruta, raiz, texto = _html("ud02-a01", "ud02/a01.html")
     if raiz is None:
         return r
-    if not r.fallos or all("parse" not in f and "cerrar" not in f for f in r.fallos):
+    textos = _textos_fallo(r)
+    if not any("parse" in t or "cerrar" in t or "abiertos" in t or "sin cerrar" in t for t in textos):
         r.ok("el HTML se lee")
     _esqueleto_basico(r, raiz, texto)
     links = raiz.buscar("link")
-    hrefs = [l.get("href") for l in links if l.get("rel") == "stylesheet"]
-    if hrefs == ["css/estilos.css"] or "css/estilos.css" in hrefs:
-        if any(h == "css/estilos.css" for h in hrefs):
-            r.ok("la hoja se enlaza como css/estilos.css")
+    hrefs = [ln.get("href") for ln in links if ln.get("rel") == "stylesheet"]
+    if any(h == "css/estilos.css" for h in hrefs):
+        r.ok("la hoja se enlaza como css/estilos.css")
+        destino = (ruta.parent / "css/estilos.css").resolve()
+        if destino.is_file():
+            r.ok("el fichero css/estilos.css existe")
         else:
-            r.fallo('el href de la hoja debe ser exactamente css/estilos.css')
+            r.fallo("css/estilos.css tiene que existir junto a a01.html")
+    elif hrefs:
+        r.fallo('el href de la hoja debe ser exactamente css/estilos.css')
     else:
         r.fallo('falta <link rel="stylesheet" href="css/estilos.css">')
     return r
@@ -94,6 +109,9 @@ def a02() -> Resultado:
                 refs.append(n.get(attr))
     malas = []
     for ref in refs:
+        if not lleno(ref):
+            malas.append(ref or "(vacío)")
+            continue
         bajo = ref.lower()
         if "web.archive.org" in bajo or "/web/" in bajo:
             malas.append(ref)
@@ -111,7 +129,7 @@ def a02() -> Resultado:
         r.ok("logo y portada apuntan a img/")
     else:
         r.fallo("las imágenes deben ser img/logo.gif e img/portada.jpg")
-    hrefs = [l.get("href") for l in raiz.buscar("link")]
+    hrefs = [ln.get("href") for ln in raiz.buscar("link")]
     if "css/estilos.css" in hrefs:
         r.ok("la hoja es css/estilos.css")
     else:
@@ -127,27 +145,22 @@ def a03() -> Resultado:
         r.ok("hay strong y em")
     else:
         r.fallo("faltan strong y/o em")
-    # orden de cierre: no strong dentro de em cruzado — el parser ya avisa
     imgs = raiz.buscar("img")
-    contenido = [i for i in imgs if i.get("alt") not in {"", None} or True]
-    ok_contenido = False
-    ok_deco = False
-    for img in imgs:
-        if "alt" not in img.attrs:
-            r.fallo("una imagen no tiene alt")
-            continue
-        alt = img.get("alt")
-        if alt == "":
-            ok_deco = True
-        elif alt.lower() not in {"imagen", "foto", "img"} and len(alt) >= 4:
-            ok_contenido = True
-        else:
-            r.fallo("el alt de contenido no puede ser vacío ni «imagen» o «foto»")
-    if ok_contenido:
-        r.ok("la imagen de contenido tiene alt descriptivo")
+    if len(imgs) < 2:
+        r.fallo("hacen falta las dos imágenes del enunciado")
+        return r
+    cartel, separador = imgs[0], imgs[1]
+    if "alt" not in cartel.attrs:
+        r.fallo("la imagen del cartel no tiene alt")
     else:
-        r.fallo("falta una imagen de contenido con alt descriptivo")
-    if ok_deco:
+        alt = cartel.get("alt")
+        if not lleno(alt) or es_relleno(alt) or alt.lower() in {"imagen", "foto", "img"} or len(alt) < 4:
+            r.fallo("el alt del cartel debe describir la imagen, no un relleno")
+        else:
+            r.ok("la imagen de contenido tiene alt descriptivo")
+    if "alt" not in separador.attrs:
+        r.fallo("el separador no tiene alt")
+    elif separador.get("alt") == "":
         r.ok('el separador decorativo tiene alt=""')
     else:
         r.fallo('el separador decorativo debe llevar alt=""')
@@ -159,8 +172,6 @@ def a04() -> Resultado:
     if raiz is None:
         return r
     for lista in raiz.buscar("ul") + raiz.buscar("ol"):
-        hijos = [h.tag for h in lista.hijos if h.tag not in {"#text"}]
-        # html parser may keep whitespace as text on parent
         tags = [h.tag for h in lista.hijos]
         if any(t != "li" for t in tags):
             r.fallo(f"un {lista.tag} tiene un hijo que no es li")
@@ -181,6 +192,12 @@ def a04() -> Resultado:
         r.ok("hay al menos tres pares dt/dd")
     else:
         r.fallo("la lista de definiciones necesita al menos tres dt y tres dd")
+    items = [(li.texto_junto() or li.texto).strip() for li in raiz.buscar("li")]
+    if items and any(es_relleno(t) or not lleno(t) for t in items):
+        r.fallo("los ítems de las listas no pueden quedar vacíos ni con relleno")
+    defs = [(n.texto_junto() or n.texto).strip() for n in dts + dds]
+    if defs and any(es_relleno(t) or not lleno(t) for t in defs):
+        r.fallo("dt y dd necesitan el texto de la ficha, no un relleno")
     return r
 
 
@@ -202,11 +219,27 @@ def a05() -> Resultado:
         r.ok("hay caption, thead y tbody")
     else:
         r.fallo("la tabla necesita caption, thead y tbody")
+    if t.buscar("th"):
+        r.ok("hay celdas th de días y horas")
+    else:
+        r.fallo("días y horas deben ser th")
     if any("bienvenid" in (p.texto_junto() + p.texto).lower() for p in raiz.buscar("p")):
         r.ok("el texto de bienvenida está en un p")
     else:
         r.fallo("el texto de bienvenida debe ir en un p")
     return r
+
+
+def _span(celda: Nodo, nombre: str) -> int | None:
+    bruto = celda.get(nombre)
+    if not bruto:
+        return 1
+    if not lleno(bruto):
+        return None
+    try:
+        return int(bruto)
+    except ValueError:
+        return None
 
 
 def a06() -> Resultado:
@@ -223,17 +256,17 @@ def a06() -> Resultado:
     if anchos and len(set(anchos)) == 1:
         r.ok(f"la rejilla es rectangular ({anchos[0]} columnas)")
     filas = filas_de(tablas[0])
-    if any(c.get("rowspan") == "2" for c in tablas[0].buscar("td") + tablas[0].buscar("th")):
+    celdas = tablas[0].buscar("td") + tablas[0].buscar("th")
+    if any(_span(c, "rowspan") == 2 for c in celdas):
         r.ok("hay una celda con rowspan")
     else:
-        r.fallo("falta la celda con rowspan")
-    if any(c.get("colspan") for c in tablas[0].buscar("td") + tablas[0].buscar("th")):
+        r.fallo("falta la celda con rowspan=\"2\"")
+    if any((_span(c, "colspan") or 0) > 1 for c in celdas):
         r.ok("hay una celda con colspan")
     else:
-        r.fallo("falta la celda con colspan")
+        r.fallo("el recreo necesita un colspan mayor que 1")
     if len(filas) >= 3:
         propias = [len(celdas_de(tr)) for tr in filas]
-        # la fila posterior al rowspan debe tener una celda menos que la del rowspan
         if any(propias[i] < propias[i - 1] for i in range(1, len(propias))):
             r.ok("la fila posterior al rowspan tiene menos celdas propias")
         else:
@@ -257,7 +290,7 @@ def a07() -> Resultado:
         r.ok('el formulario usa method="post"')
     else:
         r.fallo('el form debe tener method="post"')
-    if forms and forms[0].get("action"):
+    if forms and lleno(forms[0].get("action")):
         r.ok("el form tiene action")
     else:
         r.fallo("el form necesita action")
@@ -266,12 +299,11 @@ def a07() -> Resultado:
         dest = lab.get("for")
         if dest and dest not in ids:
             r.fallo(f'label for="{dest}" no apunta a ningún id')
-        # for no debe coincidir solo con name si el id es otro
         for c in _controles(raiz):
             if dest and dest == c.get("name") and dest != c.get("id"):
                 r.fallo("label for coincide con el name, no con el id")
     controles = _controles(raiz)
-    if controles and all(c.get("id") and c.get("name") for c in controles):
+    if controles and all(lleno(c.get("id")) and lleno(c.get("name")) for c in controles):
         r.ok("cada control tiene id y name")
     else:
         r.fallo("cada campo necesita id y name")
@@ -279,7 +311,7 @@ def a07() -> Resultado:
         r.ok("hay textarea para el mensaje")
     else:
         r.fallo("el mensaje va en textarea")
-    labels_for = {l.get("for") for l in raiz.buscar("label") if l.get("for")}
+    labels_for = {lab.get("for") for lab in raiz.buscar("label") if lab.get("for")}
     if controles and all(c.get("id") in labels_for for c in controles):
         r.ok("cada control tiene un label enlazado por id")
     else:
@@ -295,7 +327,7 @@ def a08() -> Resultado:
     if len(radios) >= 2:
         names = {i.get("name") for i in radios}
         ids = [i.get("id") for i in radios]
-        if len(names) == 1 and "" not in names and len(ids) == len(set(ids)) and all(ids):
+        if len(names) == 1 and "" not in names and all(lleno(n) for n in names) and len(ids) == len(set(ids)) and all(lleno(i) for i in ids):
             r.ok("los radios comparten name y no comparten id")
         else:
             r.fallo("los radios excluyentes llevan el mismo name y distinto id")
@@ -349,6 +381,14 @@ def a09() -> Resultado:
         r.ok("no quedan los div de maquetación con esos ids")
     if any(n.tag == "div" and "post" in (n.get("class") or "").split() for n in raiz.buscar("div")):
         r.fallo("el bloque post debe pasar a article")
+    cuerpo = " ".join((n.texto_junto() + n.texto) for n in raiz.buscar("article") + raiz.buscar("h1") + raiz.buscar("h2"))
+    if "Blog del aula" not in (raiz.buscar("h1")[0].texto_junto() if raiz.buscar("h1") else "") and "Blog del aula" not in texto:
+        r.fallo("conserva el contenido del blog; no lo sustituyas por un relleno")
+    elif "Primera entrada" not in texto or "Hoy montamos el blog" not in texto:
+        r.fallo("conserva el contenido del blog; no lo sustituyas por un relleno")
+    else:
+        r.ok("se conserva el texto del blog")
+    _ = cuerpo
     return r
 
 
@@ -358,7 +398,7 @@ def a10() -> Resultado:
         return r
     times = raiz.buscar("time")
     iso = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-    if times and all(iso.match(t.get("datetime") or "") for t in times):
+    if len(times) >= 2 and all(iso.match(t.get("datetime") or "") for t in times):
         r.ok("cada time tiene datetime ISO AAAA-MM-DD")
     else:
         r.fallo('cada fecha visible necesita <time datetime="AAAA-MM-DD">')
@@ -367,22 +407,36 @@ def a10() -> Resultado:
         r.ok("hay exactamente un h1")
     else:
         r.fallo("debe haber exactamente un h1")
-    if raiz.buscar("aside"):
-        hs = [h.tag for h in raiz.buscar("aside")[0].buscar() if h.tag in {"h1", "h2", "h3", "h4"}]
-        if "h3" in hs and "h2" not in hs:
+    asides = raiz.buscar("aside")
+    if not asides:
+        r.fallo("el lateral debe seguir en aside")
+    else:
+        hs = [h.tag for h in asides[0].buscar() if h.tag in {"h1", "h2", "h3", "h4"}]
+        if "h3" in hs:
             r.fallo("el encabezado del lateral debe bajar a h2")
-        else:
+        elif "h2" in hs:
             r.ok("el lateral no deja un h3 huérfano")
+        else:
+            r.fallo("el lateral necesita su encabezado")
     return r
 
 
 def a11() -> Resultado:
-    r = Resultado("ud02-a11", "ejercicios/ud02/a11/estilos.css")
+    css_rel = "ejercicios/ud02/a11/estilos.css"
+    html_rel = "ejercicios/ud02/a11/index.html"
+    txt_rel = "ejercicios/ud02/a11/ancho.txt"
+    r = Resultado("ud02-a11", css_rel)
     html_r, ruta, raiz, texto = _html("ud02-a11-html", "ud02/a11/index.html")
+    for t, _ in html_r.fallos:
+        r.fallo(t, html_rel)
+    if raiz is None:
+        return r
+    if not raiz.buscar("div") and "caja" not in texto:
+        r.fallo("el HTML de la caja tiene que seguir en index.html", html_rel)
     css_ruta = EJERCICIOS / "ud02/a11/estilos.css"
     css, cerrs = leer_css(css_ruta)
     for e in cerrs:
-        r.fallo(e)
+        r.fallo(e, css_rel)
     if not cerrs:
         r.ok("el CSS se lee y las llaves cuadran")
     caja = None
@@ -390,10 +444,8 @@ def a11() -> Resultado:
         if ".caja" in sel:
             caja = bloque
     if not caja:
-        r.fallo("falta la regla .caja")
+        r.fallo("falta la regla .caja", css_rel)
         return r
-    from lib.cssutil import declaraciones
-
     d = declaraciones(caja)
     try:
         w = px(d.get("width", ""))
@@ -403,62 +455,66 @@ def a11() -> Resultado:
             brd = px(d["border"])
         elif "border-width" in d:
             brd = px(d["border-width"])
-        if w and pad is not None and brd is not None:
-            total = w + 2 * pad + 2 * brd
-            r.ok(f"la caja declara width, padding y border (borde a borde {int(total)} px con content-box)")
+        if w == 200 and pad == 10 and brd == 5:
+            r.ok("la caja declara width 200, padding 10 y border 5")
+        elif w and pad is not None and brd is not None:
+            r.fallo("usa las medidas del comentario: width 200px, padding 10px, border 5px", css_rel)
         else:
-            r.fallo("completa width, padding y border en .caja, en px")
+            r.fallo("completa width, padding y border en .caja, en px", css_rel)
     except Exception:
-        r.fallo("no se pueden leer las medidas de .caja")
+        r.fallo("no se pueden leer las medidas de .caja", css_rel)
     if "margin" in d and "auto" in d.get("margin", ""):
         r.ok("margin auto centra la caja")
     else:
-        r.fallo(".caja necesita margin con auto")
+        r.fallo(".caja necesita margin con auto", css_rel)
     if tiene_propiedad(css, ".boton", "display", "block") and tiene_propiedad(css, ".boton", "text-decoration", "none"):
         r.ok(".boton es bloque y sin subrayado")
     else:
-        r.fallo(".boton necesita display:block y text-decoration:none")
+        r.fallo(".boton necesita display:block y text-decoration:none", css_rel)
     resp = EJERCICIOS / "ud02/a11/ancho.txt"
-    if resp.is_file() and re.search(r"\d+", resp.read_text(encoding="utf-8")):
-        cifra = int(re.search(r"\d+", resp.read_text(encoding="utf-8")).group())
-        # enunciado: width 200, padding 10, border 5 → 230
+    if resp.is_file():
+        cifra = cifra_unica(resp.read_text(encoding="utf-8"))
         if cifra == 230:
             r.ok("el ancho de borde a borde es el pedido")
+        elif cifra is None:
+            r.fallo("escribe en ancho.txt el ancho total en px", txt_rel)
         else:
-            r.fallo("revisa el cálculo: con content-box el ancho total suma width + 2*padding + 2*border")
+            r.fallo("revisa el cálculo: con content-box el ancho total suma width + 2*padding + 2*border", txt_rel)
     else:
-        r.fallo("escribe en ancho.txt el ancho total en px")
+        r.fallo("escribe en ancho.txt el ancho total en px", txt_rel)
     return r
 
 
 def a12() -> Resultado:
+    html_rel = "ejercicios/ud02/a12/index.html"
+    css_rel = "ejercicios/ud02/a12/css/estilos.css"
     r, ruta, raiz, texto = _html("ud02-a12", "ud02/a12/index.html")
     css_ruta = EJERCICIOS / "ud02/a12/css/estilos.css"
     css, cerrs = leer_css(css_ruta)
     for e in cerrs:
-        r.fallo(e)
+        r.fallo(e, css_rel)
     if raiz is None:
         return r
-    if 'style="' in texto.lower() and "color" in texto.lower():
-        r.fallo("no dejes el color en un atributo style; pásalo a una clase")
+    if re.search(r"""style\s*=\s*['"][^'"]*color""", texto, re.I):
+        r.fallo("no dejes el color en un atributo style; pásalo a una clase", html_rel)
     else:
         r.ok("no queda style de color en el HTML")
     if tiene_propiedad(css, ".tarjeta", "position", "relative"):
         r.ok(".tarjeta tiene position relative")
     else:
-        r.fallo(".tarjeta necesita position: relative")
+        r.fallo(".tarjeta necesita position: relative", css_rel)
     if tiene_propiedad(css, ".sello", "position", "absolute"):
         r.ok(".sello tiene position absolute")
     else:
-        r.fallo(".sello necesita position: absolute")
+        r.fallo(".sello necesita position: absolute", css_rel)
     if tiene_propiedad(css, ".aviso", "color"):
         r.ok("la clase .aviso define el color en la hoja")
     else:
-        r.fallo("crea la clase .aviso en el CSS")
+        r.fallo("crea la clase .aviso en el CSS", css_rel)
     if raiz and any("aviso" in (n.get("class") or "").split() for n in raiz.buscar()):
         r.ok("el HTML usa la clase aviso")
     else:
-        r.fallo("el párrafo debe usar class=\"aviso\"")
+        r.fallo('el párrafo debe usar class="aviso"', html_rel)
     return r
 
 
@@ -481,22 +537,31 @@ def _nu_basico(r: Resultado, raiz: Nodo, texto: str) -> None:
 
 def b01() -> Resultado:
     r, ruta, raiz, texto = _html("ud02-b01", "ud02/b01.html")
+    txt_rel = "ejercicios/ud02/b01-explicaciones.txt"
     if raiz is None:
         return r
     _nu_basico(r, raiz, texto)
     expl = EJERCICIOS / "ud02/b01-explicaciones.txt"
-    if expl.is_file() and len(expl.read_text(encoding="utf-8").strip()) > 40:
-        r.pendiente("las explicaciones de cada error las revisa el profesor")
+    if expl.is_file():
+        bruto = expl.read_text(encoding="utf-8").strip()
+        if len(bruto) > 40 and not es_relleno(bruto) and len(set(bruto.lower()) - {" ", "\n", "x"}) > 5:
+            r.pendiente("las explicaciones de cada error las revisa el profesor", txt_rel)
+        else:
+            r.fallo("escribe en b01-explicaciones.txt cada error, no un relleno", txt_rel)
     else:
-        r.fallo("escribe en b01-explicaciones.txt cada error, no solo el número de línea")
-    if not any("title" in f for f in r.fallos) and raiz.buscar("title"):
+        r.fallo("escribe en b01-explicaciones.txt cada error, no solo el número de línea", txt_rel)
+    if not any("title" in t for t, _ in r.fallos) and raiz.buscar("title"):
         r.ok("hay un title")
     return r
 
 
 def b02() -> Resultado:
     r, ruta, raiz, texto = _html("ud02-b02", "ud02/b02.html")
+    md_rel = "ejercicios/ud02/b02.md"
     if raiz is None:
+        return r
+    if not raiz.buscar("html") or not raiz.buscar("body"):
+        r.fallo("escribe la página en b02.html; el texto de partida está en b02.md", md_rel)
         return r
     _nu_basico(r, raiz, texto)
     if len(raiz.buscar("h1")) == 1:
@@ -525,10 +590,19 @@ def b02() -> Resultado:
         r.ok("hay hr")
     else:
         r.fallo("el enunciado pide un hr")
-    if "<!--" in texto:
+    comentarios = re.findall(r"<!--(.*?)-->", texto, re.S)
+    propios = [c for c in comentarios if "UD02 B02" not in c and c.strip()]
+    if propios:
         r.ok("hay un comentario")
     else:
-        r.fallo("incluye un comentario HTML")
+        r.fallo("incluye un comentario HTML distinto del de partida")
+    visible = (raiz.texto_junto() + texto).lower()
+    if "brújula" in visible or "brujula" in visible:
+        r.ok("la página habla del club del texto")
+    else:
+        r.fallo("convierte el texto de b02.md: tiene que aparecer el club", md_rel)
+    if "16" not in visible and "marzo" not in visible:
+        r.fallo("incluye datos del texto: la fecha o las plazas", md_rel)
     return r
 
 
@@ -559,11 +633,14 @@ def b03() -> Resultado:
         r.fallo("días y horas deben ser th")
     else:
         r.ok("hay celdas th")
-    if not any(c.get("colspan") for c in t.buscar("td") + t.buscar("th")):
+    celdas = t.buscar("td") + t.buscar("th")
+    if not any((_span(c, "colspan") or 0) > 1 for c in celdas):
         r.fallo("falta un colspan")
-    if not any(c.get("rowspan") for c in t.buscar("td") + t.buscar("th")):
+    if not any((_span(c, "rowspan") or 0) > 1 for c in celdas):
         r.fallo("falta un rowspan")
-    if "border-collapse" in texto:
+    estilos = " ".join((s.texto_junto() + s.texto) for s in raiz.buscar("style"))
+    estilos = sin_comentarios_css(estilos)
+    if "border-collapse" in estilos:
         r.ok("el CSS interno usa border-collapse")
     else:
         r.fallo("los bordes van con CSS, con border-collapse")
@@ -572,6 +649,7 @@ def b03() -> Resultado:
 
 def b04() -> Resultado:
     r, ruta, raiz, texto = _html("ud02-b04", "ud02/b04.html")
+    txt_rel = "ejercicios/ud02/b04-respuesta.txt"
     if raiz is None:
         return r
     forms = raiz.buscar("form")
@@ -580,9 +658,9 @@ def b04() -> Resultado:
     else:
         r.fallo("hay contraseña: method debe ser post")
     ids = set(ids_de(raiz))
-    labels_for = {l.get("for") for l in raiz.buscar("label")}
+    labels_for = {lab.get("for") for lab in raiz.buscar("label")}
     controles = _controles(raiz)
-    if controles and all(c.get("name") and c.get("id") and c.get("id") in labels_for for c in controles):
+    if controles and all(lleno(c.get("name")) and lleno(c.get("id")) and c.get("id") in labels_for for c in controles):
         r.ok("cada control tiene label, id y name")
     else:
         r.fallo("cada campo necesita label enlazado, id y name")
@@ -591,6 +669,11 @@ def b04() -> Resultado:
         r.ok("los radios del grupo comparten name")
     else:
         r.fallo("los radios excluyentes deben compartir name")
+    casillas = [i for i in raiz.buscar("input") if i.get("type") == "checkbox"]
+    if casillas and any("required" in c.attrs for c in casillas):
+        r.ok("hay un checkbox obligatorio")
+    else:
+        r.fallo("el comentario pide un checkbox obligatorio")
     if any("required" in c.attrs for c in raiz.buscar("input") + raiz.buscar("textarea") + raiz.buscar("select")):
         r.ok("hay al menos un required")
     else:
@@ -601,18 +684,22 @@ def b04() -> Resultado:
         r.fallo("incluye meter o progress justificado")
     resp = EJERCICIOS / "ud02/b04-respuesta.txt"
     if resp.is_file() and resp.read_text(encoding="utf-8").strip():
-        txt = resp.read_text(encoding="utf-8").lower()
-        if "bloque" in txt or "no env" in txt or "impide" in txt or "required" in txt:
+        txt = resp.read_text(encoding="utf-8").strip()
+        bajo = txt.lower()
+        if es_relleno(txt) or len(txt) < 25 or bajo in {"required"}:
+            r.fallo("explica con una frase qué hace el navegador si se envía vacío", txt_rel)
+        elif "bloque" in bajo or "no env" in bajo or "impide" in bajo or "no deja" in bajo:
             r.ok("la respuesta menciona que el navegador no envía el formulario vacío")
         else:
-            r.fallo("explica qué hace el navegador si se envía vacío con required")
+            r.fallo("explica qué hace el navegador si se envía vacío con required", txt_rel)
     else:
-        r.fallo("escribe en b04-respuesta.txt qué pasa al enviar el formulario vacío")
+        r.fallo("escribe en b04-respuesta.txt qué pasa al enviar el formulario vacío", txt_rel)
     return r
 
 
 def b05() -> Resultado:
     r, ruta, raiz, texto = _html("ud02-b05", "ud02/b05.html")
+    txt_rel = "ejercicios/ud02/b05-respuestas.txt"
     if raiz is None:
         return r
     if len(raiz.buscar("main")) == 1 and len(raiz.buscar("h1")) == 1:
@@ -636,10 +723,14 @@ def b05() -> Resultado:
     else:
         r.fallo("las fechas visibles van en time datetime ISO")
     resp = EJERCICIOS / "ud02/b05-respuestas.txt"
-    if resp.is_file() and len(resp.read_text(encoding="utf-8").strip()) > 20:
-        r.pendiente("las tres preguntas de b05 las revisa el profesor")
+    if resp.is_file():
+        bruto = resp.read_text(encoding="utf-8").strip()
+        if len(bruto) > 40 and not es_relleno(bruto):
+            r.pendiente("las tres preguntas de b05 las revisa el profesor", txt_rel)
+        else:
+            r.fallo("responde las tres preguntas en b05-respuestas.txt, sin relleno", txt_rel)
     else:
-        r.fallo("responde las tres preguntas en b05-respuestas.txt")
+        r.fallo("responde las tres preguntas en b05-respuestas.txt", txt_rel)
     return r
 
 
@@ -648,61 +739,67 @@ def _sha(ruta: Path) -> str:
 
 
 def b06() -> Resultado:
-    r = Resultado("ud02-b06", "ejercicios/ud02/b06/estilos.css")
+    css_rel = "ejercicios/ud02/b06/estilos.css"
+    html_rel = "ejercicios/ud02/b06/tarjeta.html"
+    txt_rel = "ejercicios/ud02/b06/ancho.txt"
+    r = Resultado("ud02-b06", css_rel)
     html = EJERCICIOS / "ud02/b06/tarjeta.html"
     origen = EJERCICIOS / "ud02/b06/tarjeta.origen.html"
     if not html.is_file() or not origen.is_file():
-        r.fallo("faltan tarjeta.html o la copia de origen")
+        r.fallo("faltan tarjeta.html o la copia de origen", html_rel)
         return r
     if _sha(html) == _sha(origen):
         r.ok("tarjeta.html no se ha modificado")
     else:
-        r.fallo("no toques tarjeta.html; el trabajo va en estilos.css")
+        r.fallo("no toques tarjeta.html; el trabajo va en estilos.css", html_rel)
     raiz, texto, errs = leer_html(html)
     if 'rel="stylesheet"' in texto and "estilos.css" in texto:
         r.ok("la tarjeta enlaza estilos.css")
     else:
-        r.fallo("tarjeta.html debe enlazar estilos.css")
+        r.fallo("tarjeta.html debe enlazar estilos.css", html_rel)
     css, cerrs = leer_css(EJERCICIOS / "ud02/b06/estilos.css")
     for e in cerrs:
-        r.fallo(e)
+        r.fallo(e, css_rel)
     if not cerrs:
         r.ok("el CSS parsea")
-    pedidos = [
-        (".tarjeta", "position", "relative"),
-        (".sello", "position", "absolute"),
-        (".tarjeta img", "width", "100%"),
-        ("h1", "text-transform", "uppercase"),
-        (".precio", "text-decoration", "line-through"),
-        (".boton", "display", None),
-    ]
-    # img width 100%
-    if tiene_propiedad(css, "img", "width", "100"):
+    if tiene_propiedad(css, "img", "width", "100%"):
         r.ok("la imagen va al 100 %")
     else:
-        r.fallo("la imagen de la tarjeta debe ir al 100 % de ancho")
+        r.fallo("la imagen de la tarjeta debe ir al 100 % de ancho", css_rel)
     if tiene_propiedad(css, ".tarjeta", "position", "relative") and tiene_propiedad(css, ".sello", "position", "absolute"):
         r.ok("sello absoluto sobre tarjeta relative")
     else:
-        r.fallo("la tarjeta relative y el sello absolute")
+        r.fallo("la tarjeta relative y el sello absolute", css_rel)
     if tiene_propiedad(css, "h1", "text-transform", "uppercase") or tiene_propiedad(css, ".titulo", "text-transform", "uppercase"):
         r.ok("el título va en mayúsculas")
     else:
-        r.fallo("el título debe ir en mayúsculas con CSS")
+        r.fallo("el título debe ir en mayúsculas con CSS", css_rel)
     if tiene_propiedad(css, ".precio", "text-decoration", "line-through"):
         r.ok("el precio va tachado")
     else:
-        r.fallo("el precio antiguo va tachado")
-    if tiene_propiedad(css, ".boton", "display") or tiene_propiedad(css, "a.boton", "display"):
+        r.fallo("el precio antiguo va tachado", css_rel)
+    boton_display = tiene_propiedad(css, ".boton", "display", "block") or tiene_propiedad(
+        css, ".boton", "display", "inline-block"
+    ) or tiene_propiedad(css, "a.boton", "display", "block") or tiene_propiedad(css, "a.boton", "display", "inline-block")
+    boton_caja = (
+        tiene_propiedad(css, ".boton", "padding")
+        or tiene_propiedad(css, ".boton", "background")
+        or tiene_propiedad(css, ".boton", "border")
+        or tiene_propiedad(css, "a.boton", "padding")
+    )
+    if boton_display and boton_caja:
         r.ok("el enlace se presenta como botón")
     else:
-        r.fallo("el enlace .boton necesita reglas de caja")
+        r.fallo("el enlace .boton necesita display de caja y padding, fondo o borde", css_rel)
     ancho = EJERCICIOS / "ud02/b06/ancho.txt"
-    # caja 300 + padding 16*2 + border 2*2 = 336
-    if ancho.is_file() and "336" in ancho.read_text(encoding="utf-8"):
-        r.ok("el ancho total calculado coincide con la caja del enunciado")
+    if ancho.is_file():
+        cifra = cifra_unica(ancho.read_text(encoding="utf-8"))
+        if cifra == 336:
+            r.ok("el ancho total calculado coincide con la caja del enunciado")
+        else:
+            r.fallo("escribe en ancho.txt el ancho de borde a borde con content-box", txt_rel)
     else:
-        r.fallo("escribe en ancho.txt el ancho de borde a borde con content-box")
+        r.fallo("escribe en ancho.txt el ancho de borde a borde con content-box", txt_rel)
     return r
 
 
@@ -731,13 +828,13 @@ def b07() -> Resultado:
     if all("alt" in i.attrs for i in raiz.buscar("img")):
         r.ok("cada img tiene alt")
     controles = _controles(raiz)
-    labels_for = {l.get("for") for l in raiz.buscar("label")}
-    if controles and all(c.get("name") and c.get("id") in labels_for for c in controles):
+    labels_for = {lab.get("for") for lab in raiz.buscar("label")}
+    if controles and all(lleno(c.get("name")) and c.get("id") in labels_for for c in controles):
         r.ok("cada campo tiene label y name")
     else:
         r.fallo("cada campo del formulario necesita label y name")
     css = EJERCICIOS / "ud02/b07/css/estilos.css"
-    links = [l.get("href") for l in raiz.buscar("link")]
+    links = [ln.get("href") for ln in raiz.buscar("link")]
     if "css/estilos.css" in links and css.is_file():
         r.ok("la hoja enlazada existe con esas minúsculas")
     else:
@@ -747,6 +844,7 @@ def b07() -> Resultado:
 
 def b08() -> Resultado:
     r, ruta, raiz, texto = _html("ud02-b08", "ud02/b08/index.html")
+    css_rel = "ejercicios/ud02/b08/css/estilos.css"
     if raiz is None:
         return r
     _nu_basico(r, raiz, texto)
@@ -754,32 +852,33 @@ def b08() -> Resultado:
         r.ok("hay un main")
     else:
         r.fallo("hace falta un solo main")
-    links = [l.get("href") for l in raiz.buscar("link") if l.get("rel") == "stylesheet"]
+    links = [ln.get("href") for ln in raiz.buscar("link") if ln.get("rel") == "stylesheet"]
     css_ruta = EJERCICIOS / "ud02/b08/css/estilos.css"
-    if links and css_ruta.is_file():
+    if "css/estilos.css" in links and css_ruta.is_file():
         r.ok("hay hoja externa")
     else:
         r.fallo("enlaza css/estilos.css")
     css, cerrs = leer_css(css_ruta)
+    css_limpio = sin_comentarios_css(css)
     for e in cerrs:
-        r.fallo(e)
-    if "display: flex" in css.replace(" ", "") or "display:flex" in css.replace(" ", "") or "display: grid" in css or "display:grid" in css.replace(" ", ""):
+        r.fallo(e, css_rel)
+    compacto = css_limpio.replace(" ", "")
+    if "display:flex" in compacto or "display:grid" in compacto:
         r.ok("las columnas usan flex o grid")
     else:
-        r.fallo("el contenedor de columnas debe usar display flex o grid")
-    if "float:" in css or "position: absolute" in css or "position:absolute" in css.replace(" ", ""):
-        r.fallo("no uses float ni absolute para las columnas")
+        r.fallo("el contenedor de columnas debe usar display flex o grid", css_rel)
+    if "float:" in css_limpio or "position:absolute" in compacto:
+        r.fallo("no uses float ni absolute para las columnas", css_rel)
     views = [m for m in raiz.buscar("meta") if m.get("name") == "viewport"]
     if views:
         r.ok("hay meta viewport")
     else:
         r.fallo('falta <meta name="viewport" content="width=device-width, initial-scale=1">')
-    if "@media" in css and "600px" in css:
+    if "@media" in css_limpio and "600px" in css_limpio:
         r.ok("hay una regla @media")
     else:
-        r.fallo("añade @media (max-width: 600px) para apilar")
+        r.fallo("añade @media (max-width: 600px) para apilar", css_rel)
     if raiz.buscar("table") and raiz.buscar("nav"):
-        # table for layout of menu+content
         if any(dentro_de(nav, "table") for nav in raiz.buscar("nav")):
             r.fallo("no uses table para el menú y el contenido")
     return r

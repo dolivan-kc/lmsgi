@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding=utf-8?>
 <!-- UD01 A2. Este documento tiene cinco fallos de bien formado.
-     Corrige cada línea marcada. No cambies el resto del texto.
+     Corrige los cinco fallos que lista este comentario. No cambies el resto del texto.
      Fallos: comillas de encoding, atributo repetido, cierre sin barra,
      nombre que empieza por dígito, texto suelto.
      python3 repaso.py comprobar ud01-a2
