@@ -44,15 +44,56 @@ def _texto_respuesta(item: dict, bruto: str) -> str:
     return bruto
 
 
-def correr(unidad: str, interactivo: bool = True, respuestas: dict | None = None) -> tuple[int, int]:
+def preguntas_de(unidad: str) -> list[dict] | None:
     banco_todo = cargar_practica()
     if unidad not in banco_todo:
+        return None
+    return list(banco_todo[unidad])
+
+
+def evaluar(unidad: str, respuestas: dict[str, str], guardar_nota: bool = True) -> dict | None:
+    """Corrige un test. No devuelve la opción correcta."""
+    banco = preguntas_de(unidad)
+    if banco is None:
+        return None
+    aciertos = 0
+    detalle = []
+    for item in banco:
+        bruto = (respuestas.get(item["id"]) or "").strip()
+        texto = _texto_respuesta(item, bruto)
+        ok = coincide(item["id"], texto)
+        if not bruto:
+            estado = "blanco"
+        elif ok:
+            estado = "acierto"
+            aciertos += 1
+        else:
+            estado = "fallo"
+        detalle.append({"id": item["id"], "estado": estado, "enunciado": item["enunciado"]})
+    total = len(banco)
+    minimo, maximo = MINIMOS[f"{unidad}-c"]
+    if guardar_nota:
+        datos = cargar()
+        datos.setdefault("tests", {})[unidad] = {"aciertos": aciertos, "total": total}
+        guardar(datos)
+    return {
+        "unidad": unidad,
+        "aciertos": aciertos,
+        "total": total,
+        "minimo": minimo,
+        "maximo": maximo,
+        "alcanzado": aciertos >= minimo,
+        "detalle": detalle,
+    }
+
+
+def correr(unidad: str, interactivo: bool = True, respuestas: dict | None = None) -> tuple[int, int]:
+    banco = preguntas_de(unidad)
+    if banco is None:
         print(f"No hay test para {unidad}. Usa ud01, ud02 o ud03.")
         return 0, 0
-    banco = banco_todo[unidad]
-    aciertos = 0
     print(f"Test de práctica {unidad.upper()}. No se muestra la clave.")
-    detalle = []
+    hoja: dict[str, str] = {}
     for item in banco:
         if interactivo:
             try:
@@ -65,25 +106,22 @@ def correr(unidad: str, interactivo: bool = True, respuestas: dict | None = None
                 return 0, 0
         else:
             bruto = (respuestas or {}).get(item["id"], "")
+        hoja[item["id"]] = bruto
         texto = _texto_respuesta(item, bruto)
         ok = coincide(item["id"], texto)
         if not bruto:
             print(f"  {item['id']}: en blanco")
-            detalle.append((item["id"], "blanco"))
         elif ok:
             print(f"  {item['id']}: acierto")
-            aciertos += 1
-            detalle.append((item["id"], "acierto"))
         else:
             print(f"  {item['id']}: fallo")
-            detalle.append((item["id"], "fallo"))
-    total = len(banco)
-    minimo, maximo = MINIMOS[f"{unidad}-c"]
-    print(f"Resultado: {aciertos}/{total}. Mínimo de este bloque: {minimo}/{maximo}.")
-    datos = cargar()
-    datos.setdefault("tests", {})[unidad] = {"aciertos": aciertos, "total": total}
-    guardar(datos)
-    return aciertos, total
+    informe = evaluar(unidad, hoja, guardar_nota=True)
+    assert informe is not None
+    print(
+        f"Resultado: {informe['aciertos']}/{informe['total']}. "
+        f"Mínimo de este bloque: {informe['minimo']}/{informe['maximo']}."
+    )
+    return informe["aciertos"], informe["total"]
 
 
 def demo_barajar(semilla: int = 1) -> None:

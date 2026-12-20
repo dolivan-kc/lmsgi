@@ -36,18 +36,32 @@ def mostrar_encargo(codigo: str) -> None:
     print("Cuando lo hayas guardado, se comprueba el resultado.")
 
 
-def comprobar(codigo: str, mostrar: bool = True) -> Resultado:
+def encargo(codigo: str) -> dict:
+    """Datos del ejercicio para cualquier pantalla. No incluye la solución."""
+    titulo = TITULOS.get(codigo, codigo)
+    rutas = list(FICHEROS.get(codigo, []))
+    tarea = ""
+    if rutas:
+        primera = RAIZ / rutas[0]
+        if primera.is_file():
+            tarea = primera_tarea(primera.read_text(encoding="utf-8"))
+    return {"codigo": codigo, "titulo": titulo, "ficheros": rutas, "tarea": tarea}
+
+
+def comprobar(codigo: str, mostrar: bool = True, silencio: bool = False) -> Resultado:
     pedido = (codigo or "").strip()
     codigo = normalizar_codigo(pedido)
     if codigo not in TODOS:
         visto = pedido or "(vacío)"
-        print(f"No hay ejercicio {visto}. Mira INDICE.md.")
+        if not silencio:
+            print(f"No hay ejercicio {visto}. Mira INDICE.md.")
         r = Resultado(codigo or visto, "")
         r.fallo(f"no hay autocheck para {visto}")
         return r
-    if mostrar:
+    if mostrar and not silencio:
         mostrar_encargo(codigo)
     resultado = TODOS[codigo]()
-    print(resultado.pintar())
+    if not silencio:
+        print(resultado.pintar())
     marcar(codigo, resultado.aprobado)
     return resultado
