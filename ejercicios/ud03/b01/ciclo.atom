@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UD03 B1. Crea el Atom equivalente. Fechas con T y Z.
+     python3 repaso.py comprobar ud03-b1 -->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title></title>
+  <id></id>
+  <updated></updated>
+</feed>

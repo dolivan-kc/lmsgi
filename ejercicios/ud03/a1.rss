@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UD03 A1. Completa un RSS 2.0 mínimo.
+     Blog LMSGI, enlace http://localhost, un artículo «Qué es el RSS».
+     python3 repaso.py comprobar ud03-a1 -->
+<rss version="___">
+  <___>
+    <title>___</title>
+    <link>___</link>
+    <description>___</description>
+    <item>
+      <title>___</title>
+      <link>___</link>
+      <description>___</description>
+      <guid>___</guid>
+    </item>
+  </___>
+</rss>

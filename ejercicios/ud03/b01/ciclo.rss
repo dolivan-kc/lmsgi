@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UD03 B1. Crea el RSS del blog de DAM con dos entradas.
+     Una con & en el título, escapado.
+     python3 repaso.py comprobar ud03-b1 -->
+<rss version="2.0">
+  <channel>
+    <title></title>
+    <link></link>
+    <description></description>
+  </channel>
+</rss>

@@ -1,0 +1,12 @@
+/* Completa position relative en .tarjeta, absolute top right en .sello,
+   y la clase .aviso con color. */
+.tarjeta {
+  width: 16rem;
+  border: 1px solid #333;
+  position: ___;
+}
+.sello {
+  position: ___;
+  top: 0;
+  right: 0;
+}

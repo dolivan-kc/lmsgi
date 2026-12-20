@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UD01 A3. Completa entidades y el espacio de nombres.
+     URI exacta: http://aula.local/persona
+     Prefija solo los nombres que chocan (nombre y apellidos de la persona).
+     El nombre del hotel, dni y telefono siguen sin prefijo.
+     En el texto de la empresa hay un & que hay que escapar.
+     python3 repaso.py comprobar ud01-a3
+-->
+<reserva ___="http://aula.local/persona">
+  <hotel>
+    <nombre>Hotel Norte</nombre>
+    <dni>00000000T</dni>
+    <telefono>900000000</telefono>
+  </hotel>
+  <huesped>
+    <___>Lucía</___>
+    <___>Pérez</___>
+  </huesped>
+  <empresa>Sala & Cia</empresa>
+</reserva>

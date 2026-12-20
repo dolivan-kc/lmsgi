@@ -1,0 +1,27 @@
+<!-- UD02 B05. Reescribe esta sopa de div sin cambiar el contenido.
+     Menú en lista, time, un h1, un main, aside fuera.
+     Responde en b05-respuestas.txt:
+     1. ¿Puede haber varios header?
+     2. ¿Por qué el lateral no va dentro de main?
+     3. ¿Sin CSS se ve distinto solo por cambiar las etiquetas?
+     python3 repaso.py comprobar ud02-b05 -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Cuaderno</title>
+</head>
+<body>
+  <div id="cabecera"><h1>Cuaderno de prácticas</h1></div>
+  <div id="menu"><a href="#">Inicio</a> <a href="#">Archivo</a></div>
+  <div id="contenido">
+    <div class="post">
+      <h2>Montaje</h2>
+      <p>Publicado el 2026-11-04</p>
+      <p>Hoy toca semántica.</p>
+    </div>
+  </div>
+  <div id="lateral"><h2>Sobre mí</h2><p>Alumno del ciclo.</p></div>
+  <div id="pie"><p>Aviso legal</p></div>
+</body>
+</html>

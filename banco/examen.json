@@ -1,0 +1,47 @@
+{
+  "ud02_teoria": [
+    {"id": "e2t01", "tipo": "test", "unidad": "ud02", "enunciado": "El atributo lang de html en una página en castellano vale…", "opciones": {"a": "spanish", "b": "es", "c": "ES-es", "d": "castellano"}},
+    {"id": "e2t02", "tipo": "test", "unidad": "ud02", "enunciado": "charset utf-8 se declara…", "opciones": {"a": "En body con un párrafo", "b": "Con meta en head", "c": "En el doctype", "d": "En el atributo title"}},
+    {"id": "e2t03", "tipo": "test", "unidad": "ud02", "enunciado": "Un elemento obsoleto de presentación es…", "opciones": {"a": "strong", "b": "bgcolor", "c": "main", "d": "time"}},
+    {"id": "e2t04", "tipo": "test", "unidad": "ud02", "enunciado": "El combinador de hijo directo en CSS es…", "opciones": {"a": "un espacio", "b": ">", "c": "+", "d": "~"}},
+    {"id": "e2t05", "tipo": "test", "unidad": "ud02", "enunciado": "Un id en la misma página…", "opciones": {"a": "puede repetirse", "b": "debe ser único", "c": "solo vale en CSS", "d": "sustituye a class"}},
+    {"id": "e2t06", "tipo": "test", "unidad": "ud02", "enunciado": "blockquote sirve para…", "opciones": {"a": "una cita en bloque", "b": "un menú", "c": "una tabla", "d": "un campo de texto"}},
+    {"id": "e2t07", "tipo": "test", "unidad": "ud02", "enunciado": "th en una tabla de datos marca…", "opciones": {"a": "una celda de encabezado", "b": "el pie obligatorio", "c": "un enlace", "d": "una fila vacía"}},
+    {"id": "e2t08", "tipo": "test", "unidad": "ud02", "enunciado": "required en un input hace que…", "opciones": {"a": "el servidor cifre el campo", "b": "el navegador pueda bloquear el envío si está vacío", "c": "el campo sea de solo lectura", "d": "se ignore el label"}},
+    {"id": "e2t09", "tipo": "test", "unidad": "ud02", "enunciado": "article se usa para…", "opciones": {"a": "un contenido que tiene sentido por sí solo", "b": "el menú principal", "c": "el pie legal", "d": "una hoja CSS"}},
+    {"id": "e2t10", "tipo": "test", "unidad": "ud02", "enunciado": "La cascada CSS, si empatan origen e importancia, decide por…", "opciones": {"a": "el orden alfabético", "b": "especificidad y, si empata, el orden", "c": "el tamaño del fichero", "d": "el idioma de html"}},
+    {"id": "e2t11", "tipo": "test", "unidad": "ud02", "enunciado": "Una clase en CSS se selecciona con…", "opciones": {"a": "#nombre", "b": ".nombre", "c": "*nombre", "d": "@nombre"}},
+    {"id": "e2t12", "tipo": "test", "unidad": "ud02", "enunciado": "viewport en el móvil sirve para…", "opciones": {"a": "indicar el ancho de dibujo del dispositivo", "b": "cargar JavaScript", "c": "validar el HTML", "d": "incrustar un feed"}},
+    {"id": "e2c_form", "tipo": "caso", "unidad": "ud02", "enunciado": "Caso. Un club publica este formulario de alta.", "codigo": "<form action=\"/alta\" method=\"get\">\n  <label for=\"clave\">Contraseña</label>\n  <input id=\"clave\" name=\"clave\" type=\"password\">\n  <label for=\"turno\">Turno</label>\n  <input id=\"manana\" type=\"radio\" name=\"turno\" value=\"m\"> Mañana\n  <input id=\"tarde\" type=\"radio\" name=\"turno\" value=\"t\"> Tarde\n  <label>Sede</label>\n  <select name=\"sede\"><option>Norte</option><option selected>Sur</option></select>\n</form>", "preguntas": [
+      {"id": "e2c_form_1", "enunciado": "Con contraseña, el method correcto es…", "opciones": {"a": "get", "b": "post", "c": "da igual", "d": "dialog"}},
+      {"id": "e2c_form_2", "enunciado": "Los dos radio del turno, para ser excluyentes, deben compartir…", "opciones": {"a": "id", "b": "name", "c": "value", "d": "for"}},
+      {"id": "e2c_form_3", "enunciado": "El label for=\"clave\" está bien ligado porque coincide con…", "opciones": {"a": "el name", "b": "el id", "c": "el type", "d": "el action"}},
+      {"id": "e2c_form_4", "enunciado": "Al enviar sin tocar la sede, el valor que viaja es…", "opciones": {"a": "Norte", "b": "Sur", "c": "vacío", "d": "sede"}}
+    ]},
+    {"id": "e2c_caja", "tipo": "caso", "unidad": "ud02", "enunciado": "Caso. Una tarjeta usa este CSS.", "codigo": ".tarjeta { position: relative; width: 180px; padding: 12px; border: 4px solid #333; box-sizing: content-box; }\n.sello { position: absolute; top: 0; right: 0; }\n.tarjeta p { color: navy; }\np.aviso { color: maroon; }", "preguntas": [
+      {"id": "e2c_caja_1", "enunciado": "Con content-box, el ancho de borde a borde de .tarjeta es…", "linea": true, "calculo": "caja"},
+      {"id": "e2c_caja_2", "enunciado": "El sello absolute se coloca respecto a…", "opciones": {"a": "la ventana siempre", "b": ".tarjeta, que es relative", "c": "el párrafo", "d": "el body, porque p no está posicionado"}},
+      {"id": "e2c_caja_3", "enunciado": "Un p.aviso dentro de .tarjeta, ¿qué color de texto gana?", "opciones": {"a": "navy, porque .tarjeta p llega antes", "b": "maroon, porque la clase suma más especificidad", "c": "el del navegador", "d": "ninguno: hay conflicto y se ignora"}},
+      {"id": "e2c_caja_4", "enunciado": ".tarjeta p es un selector…", "opciones": {"a": "de hijo directo", "b": "descendiente", "c": "de hermano", "d": "de atributo"}}
+    ]},
+    {"id": "e2s01", "tipo": "corta", "unidad": "ud02", "enunciado": "Explica qué aportan header, nav, main y footer frente a una sopa de div. Di si, sin CSS, cambian el aspecto."},
+    {"id": "e2s02", "tipo": "corta", "unidad": "ud02", "enunciado": "Una entrega tiene href=\"CSS/Estilos.css\" y en disco css/estilos.css. Explica el fallo y cómo lo dejas."}
+  ],
+  "ud01_teoria": [
+    {"id": "e1t01", "tipo": "test", "unidad": "ud01", "enunciado": "Un documento XML bien formado…", "opciones": {"a": "cumple la sintaxis y el parser lo acepta", "b": "siempre tiene DTD", "c": "siempre tiene prólogo", "d": "es lo mismo que HTML"}},
+    {"id": "e1t02", "tipo": "test", "unidad": "ud01", "enunciado": "Un documento válido, en esta asignatura, es…", "opciones": {"a": "solo bien formado", "b": "bien formado y conforme a un DTD o un XSD", "c": "el que tiene encoding utf-8", "d": "el que abre el navegador"}},
+    {"id": "e1t03", "tipo": "test", "unidad": "ud01", "enunciado": "La declaración XML, si aparece…", "opciones": {"a": "puede ir después de la raíz", "b": "va la primera, sin nada delante", "c": "es un comentario", "d": "sustituye al elemento raíz"}},
+    {"id": "e1t04", "tipo": "test", "unidad": "ud01", "enunciado": "Un identificador corto de un registro suele ir…", "opciones": {"a": "en un atributo", "b": "en un comentario", "c": "en el prólogo", "d": "fuera del raíz"}},
+    {"id": "e1t05", "tipo": "test", "unidad": "ud01", "enunciado": "El prefijo de un espacio de nombres es…", "opciones": {"a": "un alias local", "b": "la URI", "c": "el encoding", "d": "un DTD"}},
+    {"id": "e1t06", "tipo": "test", "unidad": "ud01", "enunciado": "standalone=\"yes\" en el material de clase se usa cuando…", "opciones": {"a": "no hay DTD externo", "b": "hay varios raíces", "c": "el fichero es HTML", "d": "falta encoding"}},
+    {"id": "e1s01", "tipo": "corta", "unidad": "ud01", "enunciado": "Dos vocabularios usan el mismo nombre de elemento. Explica el problema y cómo lo resuelves con xmlns, prefijo y URI."}
+  ],
+  "ud03_teoria": [
+    {"id": "e3t01", "tipo": "test", "unidad": "ud03", "enunciado": "Un agregador es…", "opciones": {"a": "el programa que lee canales y los muestra", "b": "el servidor DNS", "c": "un validador CSS", "d": "el editor Atom de GitHub"}},
+    {"id": "e3t02", "tipo": "test", "unidad": "ud03", "enunciado": "RSS 2.0 se escribe, en esta unidad, con raíz…", "opciones": {"a": "feed", "b": "rss", "c": "rdf", "d": "channel"}},
+    {"id": "e3t03", "tipo": "test", "unidad": "ud03", "enunciado": "Atom 1.0 está definido por…", "opciones": {"a": "un RFC de IETF", "b": "un DTD de HTML 4", "c": "WHATWG", "d": "ECMA"}},
+    {"id": "e3t04", "tipo": "test", "unidad": "ud03", "enunciado": "El equivalente Atom de description en un item suele ser…", "opciones": {"a": "summary", "b": "guid", "c": "channel", "d": "enclosure"}},
+    {"id": "e3t05", "tipo": "test", "unidad": "ud03", "enunciado": "pubDate en RSS usa…", "opciones": {"a": "RFC 822", "b": "solo AAAA-MM-DD", "c": "RFC 3339 obligatorio", "d": "texto en castellano"}},
+    {"id": "e3s01", "tipo": "corta", "unidad": "ud03", "enunciado": "Di qué lleva un feed y qué aporta el lector. Nombra un error típico al validar."}
+  ]
+}

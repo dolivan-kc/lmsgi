@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UD03 A2. Completa un Atom 1.0 mínimo.
+     xmlns exacto http://www.w3.org/2005/Atom
+     updated en RFC 3339, por ejemplo 2026-11-30T09:00:00Z
+     python3 repaso.py comprobar ud03-a2 -->
+<feed xmlns="___">
+  <title>___</title>
+  <id>___</id>
+  <updated>___</updated>
+  <author>
+    <name>___</name>
+  </author>
+  <entry>
+    <title>___</title>
+    <id>___</id>
+    <updated>___</updated>
+    <summary>___</summary>
+  </entry>
+</feed>

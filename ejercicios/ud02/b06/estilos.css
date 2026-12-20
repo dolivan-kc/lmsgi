@@ -1,0 +1,6 @@
+/* UD02 B06. No toques tarjeta.html.
+   Caja: width 300px, padding 16px, border 2px solid, content-box.
+   position relative en .tarjeta; sello absolute top right.
+   img al 100 %; título en mayúsculas; precio tachado; viñetas; enlace como botón.
+   Escribe en ancho.txt el ancho de borde a borde.
+   python3 repaso.py comprobar ud02-b06 */

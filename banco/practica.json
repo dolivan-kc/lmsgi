@@ -1,0 +1,35 @@
+{
+  "ud01": [
+    {"id": "ud01-c1", "enunciado": "XML, en esta unidad, ¿presenta los datos o los describe?", "opciones": {"a": "Los presenta, como HTML", "b": "Los describe y los transporta", "c": "Los comprime", "d": "Los cifra"}},
+    {"id": "ud01-c2", "enunciado": "Si un atributo no lleva comillas, ¿qué ocurre?", "opciones": {"a": "El documento deja de estar bien formado", "b": "Solo deja de ser válido contra un DTD", "c": "El parser ignora el atributo", "d": "Nada, las comillas son opcionales"}},
+    {"id": "ud01-c3", "enunciado": "<ciudad> y <Ciudad>, ¿son el mismo elemento?", "opciones": {"a": "Sí, XML no distingue mayúsculas", "b": "No, XML distingue mayúsculas", "c": "Sí, si tienen el mismo contenido", "d": "Solo si hay DTD"}},
+    {"id": "ud01-c4", "enunciado": "¿Cómo se escribe el carácter & dentro del texto de un elemento?", "linea": true},
+    {"id": "ud01-c5", "enunciado": "Una lista de plataformas, ¿cómo se marca?", "opciones": {"a": "Un atributo con valores separados por comas", "b": "Elementos plataforma repetidos", "c": "Un comentario", "d": "Un espacio de nombres"}},
+    {"id": "ud01-c6", "enunciado": "La URI de un xmlns, ¿tiene que ser una página web que exista?", "opciones": {"a": "Sí, el parser la descarga", "b": "No: es un identificador, no una página", "c": "Sí, si standalone es no", "d": "Solo en HTML"}}
+  ],
+  "ud02": [
+    {"id": "ud02-c01", "enunciado": "¿Dónde va el elemento title?", "opciones": {"a": "Dentro de body", "b": "Dentro de head", "c": "En el primer h1", "d": "En un comentario"}},
+    {"id": "ud02-c02", "enunciado": "¿Qué atributo de img hace falta para que la página pueda validar?", "opciones": {"a": "title", "b": "alt", "c": "longdesc", "d": "name"}},
+    {"id": "ud02-c03", "enunciado": "¿Qué hijos admite un ul?", "opciones": {"a": "Solo li", "b": "li y p", "c": "Cualquier bloque", "d": "Solo a"}},
+    {"id": "ud02-c04", "enunciado": "Tras una celda con rowspan=\"2\", ¿qué ocurre en la fila siguiente?", "opciones": {"a": "Se escribe una celda menos", "b": "Se escribe una celda más", "c": "Hay que repetir el rowspan", "d": "La tabla deja de validar siempre"}},
+    {"id": "ud02-c05", "enunciado": "label for, ¿con qué coincide?", "opciones": {"a": "Con el name del campo", "b": "Con el id del campo", "c": "Con el value", "d": "Con el action del form"}},
+    {"id": "ud02-c06", "enunciado": "Un formulario con contraseña, ¿qué method usa?", "opciones": {"a": "get", "b": "post", "c": "put", "d": "dialog"}},
+    {"id": "ud02-c07", "enunciado": "Varios radio excluyentes, ¿qué atributo comparten?", "opciones": {"a": "id", "b": "name", "c": "value", "d": "class"}},
+    {"id": "ud02-c08", "enunciado": "Hay 48 plazas ocupadas de 64. ¿Qué elemento encaja?", "opciones": {"a": "progress", "b": "meter", "c": "output", "d": "datalist"}},
+    {"id": "ud02-c09", "enunciado": "El único contenido principal de la página va en…", "opciones": {"a": "section", "b": "main", "c": "article", "d": "div id=contenido"}},
+    {"id": "ud02-c10", "enunciado": "Un bloque «Sobre el club» que se repite en todas las páginas va en…", "opciones": {"a": "main", "b": "aside", "c": "nav", "d": "header"}},
+    {"id": "ud02-c11", "enunciado": "Caja con width 200px, padding 10px, border 5px y box-sizing content-box. ¿Ancho de borde a borde?", "linea": true},
+    {"id": "ud02-c12", "enunciado": "¿Qué hace box-sizing: border-box?", "opciones": {"a": "El width incluye padding y borde", "b": "Quita el margen", "c": "Convierte la caja en inline", "d": "Añade un borde doble"}},
+    {"id": "ud02-c13", "enunciado": "position: absolute se coloca respecto a…", "opciones": {"a": "Siempre la ventana", "b": "El ancestro posicionado más cercano", "c": "El body, aunque haya relative", "d": "El elemento anterior"}},
+    {"id": "ud02-c14", "enunciado": "En disco está css/estilos.css. ¿Qué href falla en un sistema que distingue mayúsculas?", "opciones": {"a": "css/estilos.css", "b": "CSS/Estilos.css", "c": "./css/estilos.css", "d": "css/estilos.css#tema"}},
+    {"id": "ud02-c15", "enunciado": "¿Cómo se enlaza una hoja de estilo externa?", "opciones": {"a": "<style src=...>", "b": "<link rel=\"stylesheet\" href=\"...\">", "c": "<css href=...>", "d": "<script rel=stylesheet>"}},
+    {"id": "ud02-c16", "enunciado": "Sin meta viewport, ¿qué hace el móvil?", "opciones": {"a": "Dibuja a ancho de escritorio y encoge la página", "b": "Rechaza el CSS", "c": "Pasa a modo lectura", "d": "Ignora las imágenes"}}
+  ],
+  "ud03": [
+    {"id": "ud03-c1", "enunciado": "¿Qué tres elementos exige la especificación RSS 2.0 dentro de channel?", "linea": true},
+    {"id": "ud03-c2", "enunciado": "¿Cuál es la raíz de un canal Atom 1.0?", "linea": true},
+    {"id": "ud03-c3", "enunciado": "En Atom, ¿cómo se llama el equivalente de item?", "opciones": {"a": "channel", "b": "entry", "c": "guid", "d": "feeditem"}},
+    {"id": "ud03-c4", "enunciado": "¿Qué formato de fecha usa updated en Atom?", "opciones": {"a": "RFC 822, como pubDate", "b": "RFC 3339, con T y zona", "c": "Solo AAAA-MM-DD", "d": "Texto libre en castellano"}},
+    {"id": "ud03-c5", "enunciado": "Si cambias el guid de un item ya publicado, ¿qué hace el lector?", "opciones": {"a": "Lo trata como un item nuevo", "b": "Lo ignora siempre", "c": "Borra el canal", "d": "Pide de nuevo el HTML"}}
+  ]
+}

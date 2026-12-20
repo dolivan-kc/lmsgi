@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UD01 B1. Pasa esta tabla a XML bien formado.
+     id en atributo. Lista de plataformas: un elemento plataforma por valor.
+     Precio: atributo moneda="EUR", sin el símbolo en el texto.
+     Si no hay dato de disponible, deja disponible="".
+     Si no hay etiquetas, usa un elemento etiquetas vacío.
+     El año va en anyo, sin eñe. Incluye un comentario.
+
+     id | titulo        | anyo | plataformas     | precio | disponible | etiquetas
+     1  | Isla Norte    | 2024 | pc, switch      | 29     | si         | aventura, local
+     2  | Patio         | 2025 | pc              | 15     |            |
+
+     python3 repaso.py comprobar ud01-b1
+-->
+<catalogo>
+</catalogo>

@@ -1,0 +1,15 @@
+/* UD02 A11. Completa la caja: width 200px, padding 10px, border 5px solid,
+   margin auto. En .boton: display block y text-decoration none.
+   Luego escribe en ancho.txt el ancho de borde a borde con content-box.
+   python3 repaso.py comprobar ud02-a11 */
+.caja {
+  width: ___;
+  padding: ___;
+  border: ___;
+  margin: ___;
+  box-sizing: content-box;
+}
+.boton {
+  display: ___;
+  text-decoration: ___;
+}

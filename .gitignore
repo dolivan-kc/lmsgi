@@ -1,0 +1,7 @@
+.progreso.json
+intentos/*
+!intentos/.gitkeep
+__pycache__/
+*.pyc
+.DS_Store
+.venv/

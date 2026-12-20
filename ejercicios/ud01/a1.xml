@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UD01 A1. Completa los huecos. No dejes ningún hueco de tres rayas.
+     Raíz: persona, con atributo id. Hijos: nombre y edad.
+     La declaración de arriba ya está puesta: no pongas nada delante.
+     Cuando acabes: python3 repaso.py comprobar ud01-a1
+-->
+<persona id=___>
+  <nombre>___</nombre>
+  <edad>___</edad>
+</___>
