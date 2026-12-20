@@ -1,87 +1,91 @@
 # LMSGI — recuperación
 
-Repaso de Lenguajes de Marcas para la recuperación. Pesos: UD01 XML 20 %, UD02 HTML y CSS 70 %, UD03 sindicación 10 %.
+Repaso de Lenguajes de Marcas. Un paso cada vez: XML, HTML y CSS, y sindicación. Pesos: UD01 20 %, UD02 70 %, UD03 10 %.
 
 Este repo no trae claves oficiales, ni el examen de la 1.ª evaluación, ni soluciones de clase.
 
-## 1. Instalar Python 3
+## 1. Instalar Python
 
-Hace falta Python 3.10 o posterior. No hace falta instalar paquetes.
+Hace falta Python 3.10 o posterior. No hace falta instalar paquetes con pip. La ventana usa tkinter, que viene con el instalador de [python.org](https://www.python.org/downloads/). Si la ventana no abre, usa ese instalador: el Python que trae el sistema a veces no incluye tkinter.
 
-En macOS, abre Terminal y comprueba:
+### macOS
+
+Abre Terminal y comprueba:
 
 ```
 python3 --version
 ```
 
-Si el sistema no encuentra `python3`, instálalo desde [https://www.python.org/downloads/](https://www.python.org/downloads/) y vuelve a abrir Terminal.
-
-En Windows, instala Python desde la misma página y marca «Add python.exe to PATH». Luego, en PowerShell:
-
-```
-py -3 --version
-```
-
-En ese caso, donde este texto pone `python3`, usa `py -3`.
-
-## 2. Arrancar
-
-Entra en la carpeta que hayas descomprimido o clonado, se llame como se llame. No hace falta que se llame `lmsgi`.
+Si no responde, instala Python desde python.org y vuelve a abrir Terminal. Luego, en la carpeta del repaso:
 
 ```
 python3 repaso.py
 ```
 
-Sale un menú:
+### Windows
 
-1. Guiados (rellenar huecos)
-2. Prácticas (hacer la página)
-3. Test de una unidad
-4. Examen de práctica (al final)
-5. Índice y orden
+Instala Python desde python.org y marca «Add python.exe to PATH». Abre PowerShell y comprueba, en este orden:
 
-Empieza por 1, ejercicio 1. El menú te dice qué fichero abrir. Edítalo, guárdalo y vuelve a pulsar el mismo número para comprobar.
+```
+py --version
+python --version
+```
+
+Usa la primera que responda. En la carpeta del repaso:
+
+```
+py repaso.py
+```
+
+Si `py` no responde:
+
+```
+python repaso.py
+```
+
+En Windows, donde otro texto pone `python3`, usa `py` o `python`.
+
+## 2. La primera pantalla
+
+Al arrancar aparecen dos botones:
+
+1. **Usar la terminal.** Abre la práctica con colores y menús cortos.
+2. **Abrir la interfaz.** Abre una ventana tranquila, con el siguiente paso a la vista.
+
+Las dos hacen lo mismo: elegir unidad, abrir o comprobar un ejercicio, hacer el test, crear un examen de práctica y ver el resultado. No hay una tercera opción en esa primera pantalla.
+
+Pulsa **Continuar**. Te lleva al siguiente paso. Abre el fichero que se indica, complétalo, guárdalo y pulsa **Comprobar**. Si algo falta, el programa dice qué mirar. No da la solución.
+
+Si la ventana no puede abrirse, el mismo arranque ofrece las dos opciones en la terminal: `1` para la terminal con colores y `2` para la interfaz.
 
 ## 3. Camino de práctica
 
-Sigue el orden de [INDICE.md](INDICE.md). El menú agrupa todos los guiados y luego todas las prácticas. El índice cierra cada unidad con su test. Ese es el orden de estudio.
+Sigue el orden de [INDICE.md](INDICE.md). Cada unidad cierra con su test.
 
 1. UD01: tres rellenos, una práctica y el test. El XML bien formado hace falta también en UD03.
 2. UD02: doce rellenos, ocho prácticas y el test. Aquí va la mayor parte del tiempo.
 3. UD03: tres rellenos, una práctica y el test.
-4. Un examen de práctica.
+4. Un examen de práctica, al final.
 
-No pases de bloque si el autocheck no llega al mínimo. Los mínimos están en INDICE.md.
+No pases de bloque si la comprobación no llega al mínimo. Los mínimos están en INDICE.md.
 
-Edita los ficheros de `ejercicios/`. Los códigos están en `INDICE.md` y en el comentario de cada fichero. Después comprueba, por ejemplo:
+También puedes comprobar un ejercicio a mano, después de editarlo. En macOS:
 
 ```
 python3 repaso.py comprobar ud01-a1
 ```
 
-También vale `python3 repaso.py test ud01` al terminar la unidad.
-
-El autocheck dice qué pasa, qué falla y qué fichero mirar. No cuenta el comentario de partida como respuesta.
+En Windows, la misma orden con `py` o `python`.
 
 ## 4. Examen de práctica
 
-```
-python3 repaso.py examen
-```
+En la terminal con colores o en la ventana, entra en Examen y pulsa crear. Puedes responder ahí mismo. El programa guarda las respuestas.
 
-Se crea una carpeta en `intentos/` con `enunciado.md`, `respuestas.json` e `intento.json`. Rellena solo `respuestas.json`. No toques `intento.json`. Lo escrito en el enunciado no se corrige.
+Si prefieres los ficheros: se crea una carpeta en `intentos/` con `enunciado.md` y `respuestas.json`. Rellena solo `respuestas.json`. No toques `intento.json`. Lo escrito en el enunciado no se corrige.
 
-En cada test escribe solo la letra (`a`, `b`, `c` o `d`), entre comillas. En el cálculo de caja, solo el número.
+En cada test escribe solo la letra (`a`, `b`, `c` o `d`). En el cálculo de caja, solo el número.
 
-Luego usa la ruta que imprimió `examen`, no un texto de ejemplo:
-
-```
-python3 repaso.py corregir
-```
-
-Sin ruta, se corrige el último intento. También puedes copiar la orden completa que salió al sortear.
-
-Esta práctica tiene 20 ítems. El programa puntúa solo los tests y el cálculo (suelen ser 16 o 17). Cada uno vale 0,5. El máximo de esa nota es 8,0 u 8,5, no 10. Las respuestas cortas quedan para el profesor y no entran todavía. En el examen de clase las cortas sí suman.
+Esta práctica tiene 20 ítems. El programa puntúa solo los tests y el cálculo (suelen ser 16 o 17). Cada uno vale 0,5. El máximo de esa nota es 8,0 u 8,5, no 10. Las respuestas cortas quedan para el profesor. En el examen de clase las cortas sí suman.
 
 Se corrige solo lo objetivo. El programa no imprime la opción correcta.
 
@@ -89,8 +93,12 @@ Misma regla de test que en la evaluación: acierto +0,5, fallo −0,125, blanco 
 
 ## 5. Ayuda de una IA
 
-Copia el texto de [PROMPT-IA.md](PROMPT-IA.md) en la herramienta que uses. No hace falta una IA concreta. Pide pistas, no la solución pegada. El trabajo que entregas lo escribes tú.
+Copia el texto de [PROMPT-IA.md](PROMPT-IA.md) en la herramienta que uses. Pide pistas, no la solución pegada. El trabajo que entregas lo escribes tú.
 
 ## 6. Qué no hay en este repo
 
 No están las soluciones de UD2, ni las fuentes del examen, ni un banco con la respuesta marcada.
+
+## Si ya conocías la consola sencilla
+
+Las órdenes `comprobar`, `test`, `examen`, `corregir` e `indice` siguen funcionando. El menú antiguo se abre con `--cli`. No hace falta para empezar.

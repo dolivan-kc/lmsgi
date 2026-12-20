@@ -20,4 +20,4 @@ Rellena `b1.xml` con las dos fichas del comentario.
 
 ## Test
 
-`python3 repaso.py test ud01` — seis preguntas, mínimo 5.
+Haz el test de UD01 desde la terminal con colores o desde la ventana. Seis preguntas, mínimo 5.

@@ -2,7 +2,7 @@
 <!-- UD01 A1. Completa los huecos. No dejes ningún hueco de tres rayas.
      Raíz: persona, con atributo id. Hijos: nombre y edad.
      La declaración de arriba ya está puesta: no pongas nada delante.
-     Cuando acabes: python3 repaso.py comprobar ud01-a1
+     Cuando acabes, vuelve y pulsa Comprobar.
 -->
 <persona id=___>
   <nombre>___</nombre>
