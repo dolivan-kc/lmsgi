@@ -6,6 +6,8 @@ import hashlib
 import re
 import unicodedata
 
+from lib.texto import cifra_unica
+
 
 def normalizar(texto: str) -> str:
     t = unicodedata.normalize("NFKC", texto).strip().lower()
@@ -89,6 +91,31 @@ HUELLAS = {
 }
 
 
+def _letra_marcada(texto: str) -> str | None:
+    t = (texto or "").strip().lower()
+    t = t.replace("opción", "").replace("opcion", "").strip()
+    t = t.strip("().").strip()
+    if t in {"a", "b", "c", "d"}:
+        return t
+    return None
+
+
+def letras_marcadas(texto: str) -> list[str]:
+    t = (texto or "").strip().lower()
+    if len(t) > 16:
+        return []
+    halladas = re.findall(r"(?:^|[^a-z])([abcd])(?:[^a-z]|$)", t)
+    extra = re.findall(r"\b([abcd])\b", t)
+    letras = []
+    for x in halladas + extra:
+        if x not in letras:
+            letras.append(x)
+    unica = _letra_marcada(texto)
+    if unica and unica not in letras:
+        letras.append(unica)
+    return letras
+
+
 def coincide(qid: str, texto: str) -> bool:
     esperada = HUELLAS.get(qid)
     if not esperada:
@@ -107,13 +134,11 @@ def coincide(qid: str, texto: str) -> bool:
         }:
             candidatos.add("title, link, description")
     if qid in {"ud03-c2"}:
-        if "feed" in n:
+        limpio = n.replace("<", "").replace(">", "").replace("/", "").strip()
+        if limpio in {"feed", "el feed", "raiz feed", "la raiz es feed"}:
             candidatos.add("feed")
-    if qid in {"ud01-c4"}:
-        candidatos.add(texto.strip())
-        candidatos.add("&amp;")
     if qid in {"ud02-c11", "e2c_caja_1"}:
-        m = re.search(r"\d+", texto)
-        if m:
-            candidatos.add(m.group())
+        cifra = cifra_unica(texto)
+        if cifra is not None:
+            candidatos.add(str(cifra))
     return any(huella(c) == esperada for c in candidatos)

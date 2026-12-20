@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Noticias</title>
+  <id>urn:lmsgi:noticias</id>
+  <updated>2026-11-30T09:00:00Z</updated>
+  <entry>
+    <title>Aviso</title>
+    <id>urn:lmsgi:noticias:1</id>
+    <updated>2026-11-30T09:00:00Z</updated>
+    <summary>Entrada de ejemplo</summary>
+  </entry>
+</feed>

@@ -7,7 +7,7 @@ import random
 from datetime import datetime
 from pathlib import Path
 
-from lib.huellas import coincide
+from lib.huellas import coincide, letras_marcadas
 from lib.rutas import BANCO, INTENTOS
 
 
@@ -96,6 +96,16 @@ def _aplanar(items: list[dict]) -> list[dict]:
     return planos
 
 
+def ultimo_intento() -> Path | None:
+    if not INTENTOS.is_dir():
+        return None
+    carpetas = sorted(
+        [p for p in INTENTOS.iterdir() if p.is_dir() and (p / "intento.json").is_file()],
+        key=lambda p: p.name,
+    )
+    return carpetas[-1] if carpetas else None
+
+
 def sortear(semilla: int | None = None) -> Path:
     if semilla is None:
         semilla = random.SystemRandom().randint(1, 10_000_000)
@@ -108,6 +118,10 @@ def sortear(semilla: int | None = None) -> Path:
     if recuento != {"ud01": 4, "ud02": 14, "ud03": 2} or len(planos) != 20:
         raise RuntimeError(f"el sorteo no respeta 14/4/2: {recuento} total {len(planos)}")
 
+    objetivos = [p for p in planos if p["tipo"] != "corta"]
+    cortas = [str(p["n"]) for p in planos if p["tipo"] == "corta"]
+    maximo = len(objetivos) * 0.5
+
     marca = datetime.now().strftime("%Y%m%d-%H%M%S")
     carpeta = INTENTOS / f"intento-{marca}-s{semilla}"
     carpeta.mkdir(parents=True, exist_ok=True)
@@ -116,9 +130,18 @@ def sortear(semilla: int | None = None) -> Path:
         "# Examen de práctica LMSGI",
         "",
         f"Semilla: {semilla}",
-        "20 ítems a 0,5. Test: acierto +0,5, fallo −0,125, blanco 0.",
-        "Las respuestas cortas las revisa el profesor.",
-        "Pesos del sorteo: UD02 14 ítems, UD01 4, UD03 2.",
+        f"Esta práctica tiene 20 ítems. El programa puntúa {len(objetivos)} tests o cálculos.",
+        f"Cada uno vale 0,5. Máximo ahora: {maximo:.1f}.",
+        f"Las cortas ({', '.join(cortas)}) no entran en esta nota: las revisa el profesor.",
+        "En el examen de clase las cortas sí suman, y el total puede llegar a 10.",
+        "Test: acierto +0,5, fallo −0,125, blanco 0. La nota del test puede quedar negativa.",
+        "Pesos del sorteo: UD02 14 ítems, UD01 4, UD03 2. Esos pesos no cambian.",
+        "",
+        "Escribe las respuestas solo en respuestas.json.",
+        "En un test, pon solo la letra: a, b, c o d, entre comillas. Sin paréntesis.",
+        "Si marcas dos letras, cuenta como fallo.",
+        "En el cálculo de caja, pon solo el número. Lo escrito en este enunciado no se corrige.",
+        "No edites intento.json.",
         "",
     ]
     hoja = {}
@@ -139,7 +162,7 @@ def sortear(semilla: int | None = None) -> Path:
         elif p["tipo"] == "corta":
             lineas.append("Respuesta corta. Escríbela en respuestas.json.")
         else:
-            lineas.append("Respuesta de una línea.")
+            lineas.append("Respuesta de una línea: solo el número.")
         lineas.append("")
         hoja[str(p["n"])] = ""
 
@@ -164,7 +187,8 @@ def sortear(semilla: int | None = None) -> Path:
         json.dumps(interno, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print(f"Intento creado en {carpeta}")
-    print("Lee enunciado.md, rellena respuestas.json y ejecuta:")
+    print("Lee enunciado.md. Rellena solo respuestas.json. No toques intento.json.")
+    print("Cuando acabes, ejecuta esta orden (copia la ruta tal cual):")
     print(f"  python3 repaso.py corregir {carpeta}")
     return carpeta
 
@@ -172,19 +196,61 @@ def sortear(semilla: int | None = None) -> Path:
 def _texto_marcado(preg: dict, bruto: str) -> str:
     bruto = (bruto or "").strip()
     opciones = preg.get("opciones") or {}
-    if preg["tipo"] == "test" and bruto.lower() in opciones:
-        return opciones[bruto.lower()]
+    letras = letras_marcadas(bruto)
+    if preg["tipo"] == "test":
+        if len(letras) == 1 and letras[0] in opciones:
+            return opciones[letras[0]]
+        if bruto.lower() in opciones:
+            return opciones[bruto.lower()]
     return bruto
 
 
-def corregir(carpeta: Path) -> None:
+def _leer_json(ruta: Path, nombre: str) -> tuple[dict | None, str | None]:
+    if not ruta.is_file():
+        return None, f"No encuentro {nombre} en esa carpeta."
+    try:
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return None, (
+            f"{nombre} no es JSON válido (línea {exc.lineno}). "
+            'Revisa comas y comillas. Ejemplo: "1": "b". '
+            "No dejes una coma detrás del último dato."
+        )
+    except OSError:
+        return None, f"No se puede leer {nombre}."
+    if not isinstance(datos, dict):
+        return None, f"{nombre} tiene que ser un objeto JSON con las respuestas."
+    return datos, None
+
+
+def corregir(carpeta: Path | None) -> int:
+    if carpeta is None or str(carpeta).strip() in {"", "."}:
+        ultimo = ultimo_intento()
+        if ultimo is None:
+            print("No hay ningún intento. Primero ejecuta: python3 repaso.py examen")
+            return 1
+        carpeta = ultimo
+        print(f"Corrijo el último intento: {carpeta}")
     carpeta = Path(carpeta)
-    intento = json.loads((carpeta / "intento.json").read_text(encoding="utf-8"))
-    hoja = json.loads((carpeta / "respuestas.json").read_text(encoding="utf-8"))
+    if not carpeta.is_dir():
+        print("No encuentro esa carpeta. Mira intentos/ y copia el nombre que imprimió examen.")
+        print("Ejemplo: python3 repaso.py corregir intentos/intento-AAAAMMDD-HHMMSS-sN")
+        return 1
+    intento, err = _leer_json(carpeta / "intento.json", "intento.json")
+    if err:
+        print(err)
+        print("No edites intento.json. Si se rompió, sortea otro examen.")
+        return 1
+    hoja, err = _leer_json(carpeta / "respuestas.json", "respuestas.json")
+    if err:
+        print(err)
+        return 1
     aciertos = fallos = blancos = 0
     cortas = []
+    objetivos = 0
     print(f"Corrección objetiva de {carpeta}")
     print("No se muestra la opción correcta ni la justificación.")
+    print("Solo se lee respuestas.json. Lo escrito en enunciado.md no cuenta.")
     for preg in intento["preguntas"]:
         n = str(preg["n"])
         bruto = str(hoja.get(n, "")).strip()
@@ -195,9 +261,14 @@ def corregir(carpeta: Path) -> None:
                 print(f"  {n}: corta entregada — pendiente de revisión")
             cortas.append(n)
             continue
+        objetivos += 1
         if not bruto:
             print(f"  {n}: blanco")
             blancos += 1
+            continue
+        if preg["tipo"] == "test" and len(letras_marcadas(bruto)) > 1:
+            print(f"  {n}: fallo (había dos marcas; escribe solo una letra)")
+            fallos += 1
             continue
         texto = _texto_marcado(preg, bruto)
         if coincide(preg["id"], texto):
@@ -207,17 +278,25 @@ def corregir(carpeta: Path) -> None:
             print(f"  {n}: fallo")
             fallos += 1
     nota_test = aciertos * 0.5 - fallos * 0.125
+    maximo = objetivos * 0.5
     print()
     print(f"Test objetivo: {aciertos} aciertos, {fallos} fallos, {blancos} en blanco.")
-    print(f"Nota del test (sin las cortas): {nota_test:.3f}")
+    print(f"Ítems que puntúa ahora el programa: {objetivos}. Máximo de esta nota: {maximo:.1f}.")
+    print(f"Nota del test (sin las cortas): {nota_test:.3f} sobre {maximo:.1f}.")
+    print("Esta cifra no es la nota sobre 10 del examen de clase.")
+    if nota_test < 0:
+        print("La nota es negativa porque cada fallo resta 0,125.")
     print(f"Cortas para el profesor: {', '.join(cortas) if cortas else 'ninguna'}")
     informe = {
         "aciertos": aciertos,
         "fallos": fallos,
         "blancos": blancos,
+        "objetivos": objetivos,
+        "maximo_test": maximo,
         "nota_test": nota_test,
         "cortas_pendientes": cortas,
     }
     (carpeta / "correccion.json").write_text(
         json.dumps(informe, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    return 0

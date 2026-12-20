@@ -6,13 +6,15 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from lib.texto import hay_hueco, sin_comentarios_xml
+
 
 def leer_xml(ruta: Path) -> tuple[ET.Element | None, str, list[str]]:
     if not ruta.is_file():
         return None, "", [f"no existe el fichero {ruta}"]
     texto = ruta.read_text(encoding="utf-8")
     errores: list[str] = []
-    if "___" in texto:
+    if hay_hueco(sin_comentarios_xml(texto)):
         errores.append("queda algún hueco ___")
     try:
         raiz = ET.fromstring(texto.encode("utf-8"))
@@ -52,3 +54,7 @@ def primera_linea_util(texto: str) -> str:
 
 
 AMP_SUELTO = re.compile(r"&(?!(?:lt|gt|amp|quot|apos|#\d+|#x[0-9A-Fa-f]+);)")
+
+
+def amp_suelto(texto: str) -> bool:
+    return bool(AMP_SUELTO.search(sin_comentarios_xml(texto)))

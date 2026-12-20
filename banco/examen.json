@@ -33,7 +33,7 @@
     {"id": "e1t03", "tipo": "test", "unidad": "ud01", "enunciado": "La declaración XML, si aparece…", "opciones": {"a": "puede ir después de la raíz", "b": "va la primera, sin nada delante", "c": "es un comentario", "d": "sustituye al elemento raíz"}},
     {"id": "e1t04", "tipo": "test", "unidad": "ud01", "enunciado": "Un identificador corto de un registro suele ir…", "opciones": {"a": "en un atributo", "b": "en un comentario", "c": "en el prólogo", "d": "fuera del raíz"}},
     {"id": "e1t05", "tipo": "test", "unidad": "ud01", "enunciado": "El prefijo de un espacio de nombres es…", "opciones": {"a": "un alias local", "b": "la URI", "c": "el encoding", "d": "un DTD"}},
-    {"id": "e1t06", "tipo": "test", "unidad": "ud01", "enunciado": "standalone=\"yes\" en el material de clase se usa cuando…", "opciones": {"a": "no hay DTD externo", "b": "hay varios raíces", "c": "el fichero es HTML", "d": "falta encoding"}},
+    {"id": "e1t06", "tipo": "test", "unidad": "ud01", "enunciado": "standalone=\"yes\" en la declaración XML se usa cuando…", "opciones": {"a": "no hay DTD externo", "b": "hay varios raíces", "c": "el fichero es HTML", "d": "falta encoding"}},
     {"id": "e1s01", "tipo": "corta", "unidad": "ud01", "enunciado": "Dos vocabularios usan el mismo nombre de elemento. Explica el problema y cómo lo resuelves con xmlns, prefijo y URI."}
   ],
   "ud03_teoria": [

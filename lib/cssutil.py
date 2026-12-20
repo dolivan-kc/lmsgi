@@ -18,7 +18,7 @@ def errores_css(texto: str) -> list[str]:
     errores: list[str] = []
     if limpio.count("{") != limpio.count("}"):
         errores.append("las llaves { } no están equilibradas")
-    if "___" in texto:
+    if "___" in limpio:
         errores.append("queda algún hueco ___")
     return errores
 
@@ -50,7 +50,14 @@ def tiene_propiedad(texto: str, selector_parte: str, prop: str, valor_parte: str
         decls = declaraciones(bloque)
         if prop not in decls:
             continue
-        if valor_parte is None or valor_parte.lower() in decls[prop]:
+        if valor_parte is None:
+            return True
+        buscado = valor_parte.lower()
+        valor = decls[prop]
+        if buscado.endswith("%") or buscado.endswith("px"):
+            if buscado.replace(" ", "") in valor.replace(" ", ""):
+                return True
+        elif buscado == valor or re.search(rf"(^|[^0-9a-z-]){re.escape(buscado)}([^0-9a-z-]|$)", valor):
             return True
     return False
 
